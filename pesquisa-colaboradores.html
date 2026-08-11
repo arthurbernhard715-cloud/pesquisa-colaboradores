@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Satisfação — Lojas Neitzke</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 600px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .header p { font-size: 14px; color: #666; line-height: 1.6; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: #e6f4ea; color: #1e7e34; font-size: 12px; padding: 4px 12px; border-radius: 20px; margin-top: 10px; }
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 6px; }
+  .progress-bar { height: 4px; background: #ddd; border-radius: 2px; }
+  .progress-fill { height: 100%; background: #1a56db; border-radius: 2px; transition: width 0.3s; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 15px; color: #1a1a1a; margin-bottom: 8px; line-height: 1.5; }
+  .stars { display: flex; gap: 8px; }
+  .star { font-size: 30px; cursor: pointer; color: #ddd; transition: color 0.1s; user-select: none; line-height: 1; }
+  .star.on { color: #f59e0b; }
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+  .radio-opt:hover { border-color: #1a56db; background: #f0f5ff; }
+  .radio-opt input { accent-color: #1a56db; cursor: pointer; width: 16px; height: 16px; flex-shrink: 0; }
+  .radio-opt span { font-size: 14px; color: #1a1a1a; }
+  textarea { width: 100%; border: 1px solid #e5e5e5; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; color: #1a1a1a; background: #fafafa; resize: vertical; min-height: 80px; line-height: 1.6; }
+  textarea:focus { outline: none; border-color: #1a56db; background: #fff; box-shadow: 0 0 0 3px rgba(26,86,219,0.1); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #f0f0f0; }
+  .pair-box label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+  .pair-box.critica label { color: #c0392b; }
+  .pair-box.sugestao label { color: #1a56db; }
+  .pair-box.critica textarea { border-color: #f5c6c6; }
+  .pair-box.sugestao textarea { border-color: #c6d8f5; }
+  .scale-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .scale-btn { width: 42px; height: 42px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fafafa; color: #1a1a1a; font-size: 14px; cursor: pointer; transition: all 0.15s; }
+  .scale-btn:hover { border-color: #1a56db; background: #f0f5ff; }
+  .scale-btn.on { background: #1a56db; color: #fff; border-color: #1a56db; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: #aaa; margin-top: 5px; }
+  .nav { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-back { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #444; font-size: 14px; cursor: pointer; }
+  .btn-next { flex: 2; padding: 12px; border: none; border-radius: 8px; background: #1a56db; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-next:hover { background: #1447b6; }
+  .btn-next:disabled { background: #aaa; cursor: not-allowed; }
+  .success { text-align: center; padding: 3rem 1rem; background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; }
+  .success .icon { font-size: 52px; margin-bottom: 1rem; }
+  .success h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .success p { font-size: 15px; color: #666; line-height: 1.6; }
+  @media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Pesquisa de satisfação</h1>
+    <p>Sua opinião é importante para melhorarmos o ambiente de trabalho.<br>Responda com sinceridade.</p>
+    <div class="badge">🔒 Anônima e confidencial</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="step-label">Etapa 1 de 5</span>
+      <span id="step-pct">20%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:20%"></div></div>
+  </div>
+
+  <form id="survey-form" action="https://formspree.io/f/mgawkrqy" method="POST">
+
+    <!-- ETAPA 1 -->
+    <div class="step" id="s1">
+      <div class="card">
+        <div class="card-title">🔧 Condições de trabalho</div>
+        <div class="field">
+          <label>Como você avalia as condições físicas do local de trabalho? (estrutura, equipamentos, higiene)</label>
+          <div class="stars" data-name="avaliacao_condicoes">
+            <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+          </div>
+          <input type="hidden" name="avaliacao_condicoes" id="avaliacao_condicoes">
+        </div>
+        <div class="field">
+          <label>Você tem os recursos e ferramentas necessários para realizar bem o seu trabalho?</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="recursos_trabalho" value="Sim, tenho tudo"> <span>Sim, tenho tudo o que preciso</span></label>
+            <label class="radio-opt"><input type="radio" name="recursos_trabalho" value="Tenho em parte"> <span>Tenho em parte, mas faltam algumas coisas</span></label>
+            <label class="radio-opt"><input type="radio" name="recursos_trabalho" value="Não, faltam recursos"> <span>Não, faltam recursos importantes</span></label>
+          </div>
+        </div>
+        <div class="pair">
+          <div class="pair-box critica">
+            <label>🔴 Crítica</label>
+            <textarea name="critica_condicoes" placeholder="O que precisa melhorar nas condições de trabalho?"></textarea>
+          </div>
+          <div class="pair-box sugestao">
+            <label>🔵 Sugestão</label>
+            <textarea name="sugestao_condicoes" placeholder="Como você resolveria ou melhoraria isso?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 2 -->
+    <div class="step" id="s2" style="display:none">
+      <div class="card">
+        <div class="card-title">👥 Relacionamentos</div>
+        <div class="field">
+          <label>Como é o relacionamento entre os colegas no dia a dia?</label>
+          <div class="stars" data-name="avaliacao_colegas">
+            <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+          </div>
+          <input type="hidden" name="avaliacao_colegas" id="avaliacao_colegas">
+        </div>
+        <div class="field">
+          <label>Como você avalia a liderança direta (seu superior imediato)?</label>
+          <div class="stars" data-name="avaliacao_lideranca">
+            <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+          </div>
+          <input type="hidden" name="avaliacao_lideranca" id="avaliacao_lideranca">
+        </div>
+        <div class="field">
+          <label>Como você avalia a direção da empresa?</label>
+          <div class="stars" data-name="avaliacao_direcao">
+            <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+          </div>
+          <input type="hidden" name="avaliacao_direcao" id="avaliacao_direcao">
+        </div>
+        <div class="field">
+          <label>Você sente que é ouvido e respeitado pela empresa?</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="sentimento_ouvido" value="Sim, me sinto valorizado"> <span>Sim, me sinto valorizado</span></label>
+            <label class="radio-opt"><input type="radio" name="sentimento_ouvido" value="Às vezes"> <span>Às vezes</span></label>
+            <label class="radio-opt"><input type="radio" name="sentimento_ouvido" value="Não, raramente me sinto ouvido"> <span>Não, raramente me sinto ouvido</span></label>
+          </div>
+        </div>
+        <div class="pair">
+          <div class="pair-box critica">
+            <label>🔴 Crítica</label>
+            <textarea name="critica_relacionamentos" placeholder="O que incomoda nos relacionamentos internos?"></textarea>
+          </div>
+          <div class="pair-box sugestao">
+            <label>🔵 Sugestão</label>
+            <textarea name="sugestao_relacionamentos" placeholder="Como melhorar o clima entre as pessoas?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 3 -->
+    <div class="step" id="s3" style="display:none">
+      <div class="card">
+        <div class="card-title">❤️ Satisfação geral</div>
+        <div class="field">
+          <label>No geral, o quanto você está satisfeito em trabalhar aqui? (1 = muito insatisfeito, 10 = muito satisfeito)</label>
+          <div class="scale-row" id="scale-row"></div>
+          <div class="scale-labels"><span>Muito insatisfeito</span><span>Muito satisfeito</span></div>
+          <input type="hidden" name="nota_satisfacao_geral" id="nota_satisfacao_geral">
+        </div>
+        <div class="field">
+          <label>Você indicaria esta empresa para um amigo ou familiar trabalhar?</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="indicaria_empresa" value="Sim, com certeza"> <span>Sim, com certeza</span></label>
+            <label class="radio-opt"><input type="radio" name="indicaria_empresa" value="Talvez"> <span>Talvez, dependendo do perfil</span></label>
+            <label class="radio-opt"><input type="radio" name="indicaria_empresa" value="Não indicaria"> <span>Não indicaria</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label>O que mais te motiva a vir trabalhar?</label>
+          <textarea name="motivacao_trabalho" placeholder="Ex: colegas, salário, propósito, crescimento..."></textarea>
+        </div>
+        <div class="pair">
+          <div class="pair-box critica">
+            <label>🔴 Crítica</label>
+            <textarea name="critica_satisfacao" placeholder="O que mais afeta sua satisfação negativamente?"></textarea>
+          </div>
+          <div class="pair-box sugestao">
+            <label>🔵 Sugestão</label>
+            <textarea name="sugestao_satisfacao" placeholder="O que aumentaria sua satisfação no trabalho?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 4 -->
+    <div class="step" id="s4" style="display:none">
+      <div class="card">
+        <div class="card-title">⚠️ Pontos críticos</div>
+        <div class="field">
+          <label>O que mais te incomoda ou frustra no trabalho? Fique à vontade para ser direto.</label>
+          <textarea name="frustracao_trabalho" placeholder="Pode escrever sem medo — esta pesquisa é totalmente anônima..." style="min-height:90px"></textarea>
+        </div>
+        <div class="field">
+          <label>Já vivenciou ou presenciou situação de desrespeito, injustiça ou assédio?</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="situacao_assedio" value="Não"> <span>Não</span></label>
+            <label class="radio-opt"><input type="radio" name="situacao_assedio" value="Sim, eu vivenciei"> <span>Sim, eu vivenciei</span></label>
+            <label class="radio-opt"><input type="radio" name="situacao_assedio" value="Sim, presenciei com colega"> <span>Sim, presenciei com outro colega</span></label>
+            <label class="radio-opt"><input type="radio" name="situacao_assedio" value="Prefiro não responder"> <span>Prefiro não responder</span></label>
+          </div>
+        </div>
+        <div class="pair">
+          <div class="pair-box critica">
+            <label>🔴 Crítica</label>
+            <textarea name="critica_pontos_criticos" placeholder="Situações ou comportamentos que precisam mudar urgente..."></textarea>
+          </div>
+          <div class="pair-box sugestao">
+            <label>🔵 Sugestão</label>
+            <textarea name="sugestao_pontos_criticos" placeholder="Como a empresa poderia prevenir ou resolver esses problemas?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 5 -->
+    <div class="step" id="s5" style="display:none">
+      <div class="card">
+        <div class="card-title">💬 Espaço livre</div>
+        <div class="field">
+          <label>Se você pudesse mudar uma coisa na empresa agora, o que seria?</label>
+          <textarea name="mudanca_sugerida" placeholder="Seja específico — sua sugestão pode fazer diferença..." style="min-height:80px"></textarea>
+        </div>
+        <div class="field">
+          <label>Tem alguma sugestão para melhorar a comunicação interna?</label>
+          <textarea name="sugestao_comunicacao" placeholder="Reuniões, avisos, transparência, feedback..."></textarea>
+        </div>
+        <div class="field">
+          <label>Espaço livre — escreva o que quiser. Reclamação, elogio, desabafo, ideia:</label>
+          <textarea name="espaco_livre" placeholder="Aqui você pode falar tudo o que tem vontade..." style="min-height:100px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="success" class="success" style="display:none">
+      <div class="icon">✅</div>
+      <h2>Obrigado pela sua honestidade!</h2>
+      <p>Sua resposta foi registrada com sucesso.<br>Esta pesquisa é anônima e suas respostas serão usadas para melhorar o ambiente de trabalho para todos.</p>
+    </div>
+
+    <div class="nav" id="nav">
+      <button type="button" class="btn-back" id="btn-back" onclick="go(-1)" style="display:none">← Voltar</button>
+      <button type="button" class="btn-next" id="btn-next" onclick="go(1)">Próxima etapa →</button>
+    </div>
+  </form>
+</div>
+
+<script>
+let step = 1;
+const total = 5;
+const ratings = {};
+
+document.querySelectorAll('.stars').forEach(group => {
+  const key = group.dataset.name;
+  const stars = group.querySelectorAll('.star');
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      ratings[key] = parseInt(star.dataset.v);
+      document.getElementById(key).value = ratings[key] + ' estrelas';
+      stars.forEach((s, i) => s.classList.toggle('on', i < ratings[key]));
+    });
+    star.addEventListener('mouseover', () => {
+      const v = parseInt(star.dataset.v);
+      stars.forEach((s, i) => s.classList.toggle('on', i < v));
+    });
+    star.addEventListener('mouseout', () => {
+      const v = ratings[key] || 0;
+      stars.forEach((s, i) => s.classList.toggle('on', i < v));
+    });
+  });
+});
+
+const scaleRow = document.getElementById('scale-row');
+for (let i = 1; i <= 10; i++) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'scale-btn';
+  btn.textContent = i;
+  btn.onclick = () => {
+    document.getElementById('nota_satisfacao_geral').value = i;
+    document.querySelectorAll('.scale-btn').forEach((b, idx) => b.classList.toggle('on', idx < i));
+  };
+  scaleRow.appendChild(btn);
+}
+
+async function go(dir) {
+  if (dir === 1 && step === total) {
+    const form = document.getElementById('survey-form');
+    const data = new FormData(form);
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
+      if (res.ok) {
+        document.getElementById('s' + step).style.display = 'none';
+        document.getElementById('success').style.display = 'block';
+        document.getElementById('nav').style.display = 'none';
+        document.getElementById('prog').style.width = '100%';
+        document.getElementById('step-label').textContent = 'Concluído!';
+        document.getElementById('step-pct').textContent = '100%';
+      } else {
+        alert('Erro ao enviar. Tente novamente.');
+      }
+    } catch(e) {
+      alert('Erro de conexão. Verifique sua internet e tente novamente.');
+    }
+    return;
+  }
+  document.getElementById('s' + step).style.display = 'none';
+  step += dir;
+  document.getElementById('s' + step).style.display = 'block';
+  const pct = Math.round(step / total * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('step-label').textContent = 'Etapa ' + step + ' de ' + total;
+  document.getElementById('step-pct').textContent = pct + '%';
+  document.getElementById('btn-back').style.display = step > 1 ? 'block' : 'none';
+  document.getElementById('btn-next').textContent = step === total ? 'Enviar respostas ✓' : 'Próxima etapa →';
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
